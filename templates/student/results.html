@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<h2 class="mb-4">My results</h2>
+{% for b in results %}
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between">
+    <h5>{{ b.exam.name }} <small class="text-muted">{{ b.exam.course.code }}</small></h5>
+    <h5>{{ b.evaluation.total_marks }} / {{ b.exam.max_marks }}</h5>
+  </div>
+  <table class="table table-sm">
+    {% for s in b.evaluation.scores %}<tr><td>{{ s.rubric.criterion }}</td><td class="text-end">{{ s.marks }} / {{ s.rubric.max_marks }}</td></tr>{% endfor %}
+  </table>
+  {% if b.evaluation.remarks %}<p class="mb-0"><strong>Remarks:</strong> {{ b.evaluation.remarks }}</p>{% endif %}
+  <p class="small text-muted mb-0">Evaluated by {{ b.slot.examiner.name }}</p>
+</div></div>
+{% else %}
+<p class="text-muted">No results have been published yet.</p>
+{% endfor %}
+{% endblock %}

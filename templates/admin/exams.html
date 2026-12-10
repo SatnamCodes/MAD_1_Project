@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">Examinations</h2>
+  <a class="btn btn-primary" href="{{ url_for('admin_new_exam') }}">+ New examination</a>
+</div>
+{% if exams %}
+<div class="card"><div class="card-body table-responsive">
+<table class="table">
+  <thead><tr><th>ID</th><th>Exam</th><th>Course</th><th>Type</th><th>Slot creation</th><th>Booking</th><th>Status</th><th>Actions</th></tr></thead>
+  {% for e in exams %}
+  <tr>
+    <td>{{ e.id }}</td>
+    <td>{{ e.name }}<br><small class="text-muted">{{ e.duration }} min · {{ e.max_marks }} marks · {{ e.slots|length }} slots</small></td>
+    <td>{{ e.course.code }}</td>
+    <td>{{ e.exam_type }}</td>
+    <td class="small">{{ e.slot_creation_start.strftime('%d %b %H:%M') if e.slot_creation_start else '-' }}<br>
+      {{ e.slot_creation_end.strftime('%d %b %H:%M') if e.slot_creation_end else '-' }}</td>
+    <td class="small">{{ e.booking_start.strftime('%d %b %H:%M') if e.booking_start else '-' }}<br>
+      {{ e.booking_end.strftime('%d %b %H:%M') if e.booking_end else '-' }}</td>
+    <td><span class="badge text-bg-secondary">{{ e.status }}</span>{% if e.results_published %}<br><span class="badge text-bg-success mt-1">Results out</span>{% endif %}</td>
+    <td>
+      <form class="d-flex gap-1 mb-1" method="post" action="{{ url_for('admin_exam_status', exam_id=e.id) }}">
+        <select class="form-select form-select-sm" name="status" aria-label="Status">
+          {% for s in statuses %}<option {% if s == e.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-sm btn-dark">Set</button>
+      </form>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_rubrics', exam_id=e.id) }}">Rubric</a>
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_edit_exam', exam_id=e.id) }}">Edit</a>
+      <form class="d-inline" method="post" action="{{ url_for('admin_publish', exam_id=e.id) }}">
+        <button class="btn btn-sm btn-outline-success">{{ 'Unpublish' if e.results_published else 'Publish' }}</button></form>
+      <form class="d-inline" method="post" action="{{ url_for('admin_delete_exam', exam_id=e.id) }}">
+        <button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div></div>
+{% else %}
+<p class="text-muted">No examinations yet.</p>
+{% endif %}
+{% endblock %}

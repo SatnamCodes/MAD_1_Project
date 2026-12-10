@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="p-5 bg-white rounded-3 border text-center">
+  <h1 class="fw-bold">Examination Management Portal</h1>
+  <p class="lead text-muted">Schedule examinations, book slots and publish results in one place.</p>
+  <a class="btn btn-primary me-2" href="{{ url_for('login') }}">Login</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('register') }}">Register</a>
+</div>
+<div class="row mt-4 g-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <h5>Admin</h5><p class="text-muted mb-0">Manages courses, exams, rubrics, timelines and examiners.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <h5>Examiner</h5><p class="text-muted mb-0">Creates slots and evaluates students using rubrics.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <h5>Student</h5><p class="text-muted mb-0">Books slots, tracks bookings and views results.</p></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+body { background: #f5f6f8; }
+.card { border-radius: 10px; }
+.stat-card .number { font-size: 2rem; font-weight: 700; }
+.table td, .table th { vertical-align: middle; }

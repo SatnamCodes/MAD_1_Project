@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Examiners{% endblock %}
+{% block content %}
+<h2 class="mb-4">Examiners</h2>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body table-responsive">
+    {% if examiners %}
+      <table class="table">
+        <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Contact</th><th>Status</th><th></th></tr></thead>
+        {% for e in examiners %}
+        <tr><td>{{ e.id }}</td><td>{{ e.name }}</td><td>{{ e.department or '-' }}</td>
+          <td class="small">{{ e.email }}<br>{{ e.phone or '' }}</td><td><span class="badge text-bg-secondary">{{ e.status }}</span></td>
+          <td class="text-end">
+            {% if e.status == 'pending' %}
+              <form method="post" action="{{ url_for('admin_examiner_action', user_id=e.id, action='approve') }}"><button class="btn btn-sm btn-success">Approve</button></form>
+            {% elif e.status == 'active' %}
+              <form method="post" action="{{ url_for('admin_examiner_action', user_id=e.id, action='deactivate') }}"><button class="btn btn-sm btn-outline-danger">Deactivate</button></form>
+            {% else %}
+              <form method="post" action="{{ url_for('admin_examiner_action', user_id=e.id, action='activate') }}"><button class="btn btn-sm btn-outline-success">Activate</button></form>
+            {% endif %}
+          </td></tr>
+        {% endfor %}
+      </table>
+    {% else %}<p class="text-muted mb-0">No examiners registered yet.</p>{% endif %}
+    </div></div>
+
+    <div class="card mt-4"><div class="card-body">
+      <h5>Exam assignments</h5>
+      {% if assignments %}
+      <table class="table table-sm">
+        {% for a in assignments %}
+        <tr><td>{{ a.exam.name }}</td><td>{{ a.examiner.name }}</td>
+          <td class="text-end"><form method="post" action="{{ url_for('admin_unassign', assign_id=a.id) }}">
+            <button class="btn btn-sm btn-outline-secondary">Remove</button></form></td></tr>
+        {% endfor %}
+      </table>
+      {% else %}<p class="text-muted">No examiner is assigned to an exam yet.</p>{% endif %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <h5>Assign examiner to exam</h5>
+      <form method="post" action="{{ url_for('admin_assign') }}">
+        <div class="mb-2"><label class="form-label" for="exam_id">Examination</label>
+          <select class="form-select" id="exam_id" name="exam_id" required>
+            {% for x in exams %}<option value="{{ x.id }}">{{ x.name }} ({{ x.course.code }})</option>{% endfor %}
+          </select></div>
+        <div class="mb-3"><label class="form-label" for="examiner_id">Examiner</label>
+          <select class="form-select" id="examiner_id" name="examiner_id" required>
+            {% for e in examiners if e.status == 'active' %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}
+          </select></div>
+        <button class="btn btn-primary">Assign</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

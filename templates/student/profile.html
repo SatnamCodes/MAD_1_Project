@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+<div class="card"><div class="card-body p-4">
+  <h3 class="mb-3">My profile</h3>
+  <form method="post">
+    <div class="mb-3"><label class="form-label" for="email">Email</label>
+      <input class="form-control" id="email" value="{{ current_user.email }}" disabled></div>
+    <div class="mb-3"><label class="form-label" for="name">Name</label>
+      <input class="form-control" id="name" name="name" value="{{ current_user.name }}" required></div>
+    <div class="mb-3"><label class="form-label" for="phone">Phone</label>
+      <input class="form-control" id="phone" name="phone" value="{{ current_user.phone or '' }}" pattern="[0-9+ ]{7,15}"></div>
+    <div class="mb-3"><label class="form-label" for="new_password">New password (leave empty to keep)</label>
+      <input class="form-control" id="new_password" type="password" name="new_password" minlength="6"></div>
+    <button class="btn btn-primary">Save</button>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}

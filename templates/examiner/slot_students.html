@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Booked Students{% endblock %}
+{% block content %}
+<h2>{{ slot.exam.name }}</h2>
+<p class="text-muted">{{ slot.date.strftime('%A, %d %b %Y') }} · {{ slot.start_time.strftime('%H:%M') }}-{{ slot.end_time.strftime('%H:%M') }} · {{ slot.booked_count }}/{{ slot.capacity }} booked</p>
+<div class="card"><div class="card-body">
+{% if bookings %}
+<table class="table">
+  <thead><tr><th>Booking</th><th>Student</th><th>Email</th><th>Status</th><th>Marks</th><th></th></tr></thead>
+  {% for b in bookings %}
+  <tr><td>#{{ b.id }}</td><td>{{ b.student.name }}</td><td>{{ b.student.email }}</td><td><span class="badge text-bg-secondary">{{ b.status }}</span></td>
+    <td>{{ b.evaluation.total_marks if b.evaluation else '-' }}</td>
+    <td><a class="btn btn-sm btn-primary" href="{{ url_for('examiner_evaluate', booking_id=b.id) }}">{{ 'Edit marks' if b.evaluation else 'Evaluate' }}</a></td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="text-muted mb-0">No students have booked this slot yet.</p>{% endif %}
+</div></div>
+<a class="btn btn-link mt-2" href="{{ url_for('examiner_slots') }}">&larr; Back to my slots</a>
+{% endblock %}

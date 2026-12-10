@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Admin Dashboard</h2>
+<div class="row g-3 mb-4">
+  {% for label, value in stats.items() %}
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card stat-card text-center"><div class="card-body">
+      <div class="number">{{ value }}</div><div class="text-muted small">{{ label }}</div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <h5>Examiners waiting for approval</h5>
+      {% if pending %}
+      <table class="table table-sm">
+        {% for e in pending %}
+        <tr><td>{{ e.name }}<br><small class="text-muted">{{ e.email }}</small></td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('admin_examiner_action', user_id=e.id, action='approve') }}">
+              <button class="btn btn-sm btn-success">Approve</button></form></td></tr>
+        {% endfor %}
+      </table>
+      {% else %}<p class="text-muted mb-0">No pending requests.</p>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <h5>Recent bookings</h5>
+      {% if recent %}
+      <table class="table table-sm">
+        {% for b in recent %}
+        <tr><td>#{{ b.id }}</td><td>{{ b.student.name }}</td><td>{{ b.exam.name }}</td><td><span class="badge text-bg-secondary">{{ b.status }}</span></td></tr>
+        {% endfor %}
+      </table>
+      {% else %}<p class="text-muted mb-0">No bookings yet.</p>{% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

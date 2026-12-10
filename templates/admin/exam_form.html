@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if exam else 'New' }} Examination{% endblock %}
+{% block content %}
+<h2 class="mb-4">{{ 'Edit examination' if exam else 'New examination' }}</h2>
+{% if not courses %}
+  <div class="alert alert-warning">Create an active course first. <a href="{{ url_for('admin_courses') }}">Go to courses</a></div>
+{% else %}
+<div class="card"><div class="card-body">
+<form method="post">
+  <div class="row">
+    <div class="col-md-6 mb-3"><label class="form-label" for="name">Examination name</label>
+      <input class="form-control" id="name" name="name" value="{{ exam.name if exam }}" required></div>
+    <div class="col-md-3 mb-3"><label class="form-label" for="course_id">Course</label>
+      <select class="form-select" id="course_id" name="course_id" required>
+        {% for c in courses %}<option value="{{ c.id }}" {% if exam and exam.course_id == c.id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-3 mb-3"><label class="form-label" for="exam_type">Type</label>
+      <select class="form-select" id="exam_type" name="exam_type">
+        {% for t in types %}<option {% if exam and exam.exam_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-3 mb-3"><label class="form-label" for="duration">Duration (minutes)</label>
+      <input class="form-control" id="duration" type="number" min="1" name="duration" value="{{ exam.duration if exam }}" required></div>
+    <div class="col-md-3 mb-3"><label class="form-label" for="max_marks">Maximum marks</label>
+      <input class="form-control" id="max_marks" type="number" min="1" name="max_marks" value="{{ exam.max_marks if exam }}" required></div>
+  </div>
+  <h6 class="mt-2">Timeline</h6>
+  {% set fmt = '%Y-%m-%dT%H:%M' %}
+  <div class="row">
+    <div class="col-md-3 mb-3"><label class="form-label" for="scs">Slot creation start</label>
+      <input class="form-control" id="scs" type="datetime-local" name="slot_creation_start" value="{{ exam.slot_creation_start.strftime(fmt) if exam and exam.slot_creation_start }}"></div>
+    <div class="col-md-3 mb-3"><label class="form-label" for="sce">Slot creation end</label>
+      <input class="form-control" id="sce" type="datetime-local" name="slot_creation_end" value="{{ exam.slot_creation_end.strftime(fmt) if exam and exam.slot_creation_end }}"></div>
+    <div class="col-md-3 mb-3"><label class="form-label" for="bs">Booking start</label>
+      <input class="form-control" id="bs" type="datetime-local" name="booking_start" value="{{ exam.booking_start.strftime(fmt) if exam and exam.booking_start }}"></div>
+    <div class="col-md-3 mb-3"><label class="form-label" for="be">Booking end (deadline)</label>
+      <input class="form-control" id="be" type="datetime-local" name="booking_end" value="{{ exam.booking_end.strftime(fmt) if exam and exam.booking_end }}"></div>
+  </div>
+  <p class="small text-muted">Slot creation and booking also need the admin to set the exam's status. Leave a date empty for "no limit".</p>
+  <button class="btn btn-primary">Save</button>
+  <a class="btn btn-link" href="{{ url_for('admin_exams') }}">Cancel</a>
+</form>
+</div></div>
+{% endif %}
+{% endblock %}
