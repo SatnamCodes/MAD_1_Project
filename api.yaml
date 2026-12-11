@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Examination Management Portal API
+  version: 1.0.0
+  description: Read-only JSON API of the EMP application. Every endpoint needs a logged-in session (Flask-Login cookie).
+servers:
+  - url: http://127.0.0.1:5000
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+  schemas:
+    Exam:
+      type: object
+      properties:
+        id: {type: integer, example: 1}
+        course: {type: string, example: MAD101}
+        name: {type: string, example: MAD 1 Project Viva}
+        type: {type: string, enum: [Viva, Practical, Project Demo, Assessment]}
+        max_marks: {type: integer, example: 20}
+        status: {type: string, enum: [Draft, Slot Creation, Booking Open, Closed, Completed]}
+        slots: {type: integer, description: Number of slots for the exam, example: 3}
+    Booking:
+      type: object
+      properties:
+        id: {type: integer, example: 1}
+        student: {type: string, example: Arjun Nair}
+        exam: {type: string, example: MAD 1 Project Viva}
+        slot_id: {type: integer, example: 1}
+        status: {type: string, enum: [Booked, Cancelled, Completed]}
+security:
+  - sessionCookie: []
+paths:
+  /api/exams:
+    get:
+      summary: List all examinations
+      description: Available to any logged-in user.
+      responses:
+        "200":
+          description: List of examinations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Exam"}
+        "302":
+          description: Not logged in, redirected to the login page
+  /api/bookings:
+    get:
+      summary: List bookings
+      description: Admin receives all bookings. A student receives only their own bookings. Examiners are refused.
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Booking"}
+        "302":
+          description: Not logged in, redirected to the login page
+        "403":
+          description: Logged in as an examiner

@@ -75,19 +75,27 @@ def slot_editable(slot):
     return slot.booked_count == 0
 
 
-def seed_admin():
-    if User.query.filter_by(role="admin").first() is None:
-        admin = User(name="Admin", email="admin@emp.com",
-                     password_hash=generate_password_hash("admin123"),
-                     role="admin", status="active")
-        db.session.add(admin)
-        db.session.commit()
-        print("Admin created -> admin@emp.com / admin123")
+DEMO_USERS = [
+    ("Admin", "admin@emp.com", "admin123", "admin"),
+    ("Meera", "meera@emp.com", "meera123", "examiner"),
+    ("Arjun", "arjun@emp.com", "arjun123", "student"),
+    ("Kavya", "kavya@emp.com", "kavya123", "student"),
+]
+
+
+def seed_users():
+    for name, email, password, role in DEMO_USERS:
+        if User.query.filter_by(email=email).first() is None:
+            db.session.add(User(name=name, email=email,
+                                password_hash=generate_password_hash(password),
+                                role=role, status="active"))
+            print(f"Seeded {role} -> {email} / {password}")
+    db.session.commit()
 
 
 with app.app_context():
     db.create_all()
-    seed_admin()
+    seed_users()
 
 
 @app.route("/")
